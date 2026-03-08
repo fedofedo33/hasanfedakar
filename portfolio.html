@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolyo — Hasan Fedakar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f2ee;
+      --ink: #1a1714;
+      --muted: #9a9390;
+      --accent: #c8a96e;
+      --surface: #edeae5;
+      --border: rgba(26,23,20,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+      opacity: 0.4;
+    }
+    body.hovering .cursor { width: 16px; height: 16px; background: var(--accent); }
+    body.hovering .cursor-ring { width: 52px; height: 52px; opacity: 0.2; }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 2rem 5vw;
+      mix-blend-mode: multiply;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      color: var(--ink);
+      opacity: 0;
+      animation: fadeDown 0.8s 0.2s forwards;
+    }
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+      opacity: 0;
+      animation: fadeDown 0.8s 0.4s forwards;
+    }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+      height: 1px; background: var(--accent);
+      transform: scaleX(0); transform-origin: right;
+      transition: transform 0.35s ease;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 0 5vw;
+      gap: 4rem;
+    }
+    .hero-text { padding-top: 6rem; }
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -0.02em;
+      opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+    }
+    .hero-name em {
+      font-style: italic; color: var(--muted);
+    }
+    .hero-desc {
+      margin-top: 2rem; max-width: 38ch;
+      font-size: 1rem; color: var(--muted); line-height: 1.8;
+      opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+    }
+    .hero-cta {
+      margin-top: 3rem; display: flex; gap: 1.5rem; align-items: center;
+      opacity: 0; animation: fadeUp 0.8s 1.1s forwards;
+    }
+    .btn-primary {
+      background: var(--ink); color: var(--bg);
+      padding: 0.9rem 2.2rem;
+      text-decoration: none; font-size: 0.82rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      transition: background 0.3s, color 0.3s;
+    }
+    .btn-primary:hover { background: var(--accent); color: var(--ink); }
+    .btn-ghost {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: color 0.3s;
+    }
+    .btn-ghost:hover { color: var(--ink); }
+    .btn-ghost span { transition: transform 0.3s; }
+    .btn-ghost:hover span { transform: translateX(5px); }
+
+    /* Hero image panel */
+    .hero-visual {
+      position: relative; height: 80vh; max-height: 700px;
+      opacity: 0; animation: fadeLeft 1s 0.6s forwards;
+    }
+    .hero-img-wrap {
+      position: absolute; inset: 0;
+      overflow: hidden;
+    }
+    .hero-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: grayscale(20%);
+      transition: filter 0.5s;
+    }
+    .hero-img-wrap:hover img { filter: grayscale(0); }
+    .hero-deco {
+      position: absolute; bottom: -1.5rem; left: -1.5rem;
+      width: 60%; height: 60%;
+      border: 1px solid var(--accent);
+      z-index: -1;
+    }
+    .hero-stat {
+      position: absolute; bottom: 2rem; right: -2rem;
+      background: var(--bg); padding: 1.2rem 1.6rem;
+      border-left: 3px solid var(--accent);
+    }
+    .hero-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700; display: block;
+    }
+    .hero-stat-label { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; }
+
+    /* Marquee */
+    .marquee-wrap {
+      overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0; background: var(--surface);
+    }
+    .marquee-track {
+      display: flex; gap: 4rem; width: max-content;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--muted); white-space: nowrap;
+      display: flex; align-items: center; gap: 4rem;
+    }
+    .marquee-item::after { content: '✦'; color: var(--accent); }
+
+    /* Section base */
+    section { padding: 8rem 5vw; }
+    .section-label {
+      font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.2rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700; line-height: 1.1; letter-spacing: -0.02em;
+    }
+
+    /* About */
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+    .about-img {
+      position: relative;
+    }
+    .about-img img {
+      width: 100%; aspect-ratio: 4/5; object-fit: cover;
+      filter: grayscale(30%);
+    }
+    .about-img-num {
+      position: absolute; top: -1.5rem; left: -1.5rem;
+      font-family: 'Playfair Display', serif; font-size: 8rem;
+      color: var(--surface); font-weight: 700; line-height: 1;
+      z-index: -1; user-select: none;
+    }
+    .about-text .section-title { margin-bottom: 1.5rem; }
+    .about-text p { color: var(--muted); margin-bottom: 1.2rem; max-width: 44ch; }
+    .skills-grid {
+      display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem;
+    }
+    .skill-tag {
+      padding: 0.4rem 1rem; border: 1px solid var(--border);
+      font-size: 0.78rem; letter-spacing: 0.08em;
+      color: var(--muted); transition: border-color 0.3s, color 0.3s;
+    }
+    .skill-tag:hover { border-color: var(--accent); color: var(--ink); }
+
+    /* Works */
+    .works-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; }
+    .works-link {
+      text-decoration: none; color: var(--muted); font-size: 0.82rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      border-bottom: 1px solid var(--border); padding-bottom: 2px;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .works-link:hover { color: var(--ink); border-color: var(--ink); }
+    .works-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .work-card { cursor: none; }
+    .work-img {
+      overflow: hidden; aspect-ratio: 4/3; margin-bottom: 1.2rem;
+      background: var(--surface);
+    }
+    .work-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.6s ease, filter 0.6s ease;
+      filter: grayscale(40%);
+    }
+    .work-card:hover .work-img img { transform: scale(1.04); filter: grayscale(0); }
+    .work-num { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.2em; margin-bottom: 0.4rem; }
+    .work-title {
+      font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 0.3rem;
+    }
+    .work-tags { font-size: 0.75rem; color: var(--muted); }
+
+    /* Contact */
+    .contact-inner {
+      max-width: 720px; margin: 0 auto; text-align: center;
+    }
+    .contact-inner .section-title { margin-bottom: 1.2rem; }
+    .contact-inner p { color: var(--muted); margin-bottom: 3rem; max-width: 40ch; margin-left: auto; margin-right: auto; }
+    .contact-email {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      text-decoration: none; color: var(--ink);
+      border-bottom: 1px solid var(--accent);
+      padding-bottom: 4px;
+      transition: color 0.3s;
+    }
+    .contact-email:hover { color: var(--accent); }
+    .social-links {
+      display: flex; justify-content: center; gap: 2rem; margin-top: 3rem;
+    }
+    .social-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .social-links a:hover { color: var(--ink); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 5vw;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer span { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; }
+
+    /* Divider */
+    .divider { height: 1px; background: var(--border); margin: 0 5vw; }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeLeft {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 7rem; padding-bottom: 4rem; }
+      .hero-visual { height: 50vh; max-height: 400px; }
+      .hero-stat { right: 0; }
+      .about { grid-template-columns: 1fr; }
+      .works-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .works-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="#" class="nav-logo">H.F.</a>
+    <ul class="nav-links">
+      <li><a href="#hakkimda">Hakkımda</a></li>
+      <li><a href="#projeler">Projeler</a></li>
+      <li><a href="#iletisim">İletişim</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-text">
+      <span class="hero-tag">Bilgisayar Öğretmeni</span>
+      <h1 class="hero-name">
+        Merhaba,<br>Ben <em>Hasan</em><br>Fedakar.
+      </h1>
+      <p class="hero-desc">
+        Bilgisayar öğretmeni olarak Türkiye'nin farklı şehirlerinde görev yaptım. Gençlere teknolojiyi sevdirmek en büyük tutkum.
+      </p>
+      <div class="hero-cta">
+        <a href="#projeler" class="btn-primary">Projelere Bak</a>
+        <a href="#iletisim" class="btn-ghost">İletişime Geç <span>→</span></a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img-wrap">
+        <img src="https://images.unsplash.com/photo-1580927752452-89d86da3fa0a?w=900&q=80" alt="Profil" />
+      </div>
+      <div class="hero-deco"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">6+</span>
+        <span class="hero-stat-label">Görev Yeri</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item">Frontend Geliştirme</div>
+      <div class="marquee-item">UI / UX Tasarım</div>
+      <div class="marquee-item">React & Next.js</div>
+      <div class="marquee-item">Mobil Uygulama</div>
+      <div class="marquee-item">Marka Kimliği</div>
+      <div class="marquee-item">Frontend Geliştirme</div>
+      <div class="marquee-item">UI / UX Tasarım</div>
+      <div class="marquee-item">React & Next.js</div>
+      <div class="marquee-item">Mobil Uygulama</div>
+      <div class="marquee-item">Marka Kimliği</div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section class="about" id="hakkimda">
+    <div class="about-img reveal">
+      <div class="about-img-num">01</div>
+      <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=700&q=80" alt="Çalışma" />
+    </div>
+    <div class="about-text reveal">
+      <p class="section-label">Hakkımda</p>
+      <h2 class="section-title">Kod yazan<br><em>bir tasarımcı.</em></h2>
+      <p>Mersin'in Mezitli ilçesi Akarca köyünde doğdum. İlk ve ortaöğretimimi köyümde, liseyi Mersin Atatürk Endüstri Meslek Lisesi'nde tamamladım. Üniversiteyi ise Mersin Üniversitesi Tarsus Teknik Eğitim Fakültesi'nde okudum.</p>
+      <p>Bitlis'ten Mersin'e uzanan kariyer yolculuğumda farklı kurumlarda bilgisayar öğretmeni olarak görev yaptım. Şu an mezun olduğum lisede öğretmenlik yapıyorum.</p>
+      <div class="skills-grid">
+        <span class="skill-tag">Bilgisayar Eğitimi</span>
+        <span class="skill-tag">MEB Müfredatı</span>
+        <span class="skill-tag">Halk Eğitimi</span>
+        <span class="skill-tag">Çıraklık Eğitimi</span>
+        <span class="skill-tag">Mesleki Eğitim</span>
+        <span class="skill-tag">Office 365</span>
+        <span class="skill-tag">Web Tasarım</span>
+        <span class="skill-tag">Kodlama</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Career -->
+  <section id="projeler">
+    <div class="works-header reveal">
+      <div>
+        <p class="section-label">İş Deneyimi</p>
+        <h2 class="section-title">Kariyer <em>Yolculuğum</em></h2>
+      </div>
+    </div>
+    <div class="career-timeline">
+
+      <div class="career-item reveal">
+        <div class="career-left">
+          <span class="career-num">01</span>
+          <span class="career-city">Bitlis</span>
+        </div>
+        <div class="career-right">
+          <div class="career-dot"></div>
+          <h3 class="career-title">Bilgisayar Öğretmeni</h3>
+          <p class="career-school">Nurs Köyü Okulu</p>
+          <p class="career-desc">Kariyer hayatıma Bitlis'in Nurs köyünde başladım. İlk atamam olan bu görevde köy çocuklarına bilgisayar eğitimi verdim.</p>
+        </div>
+      </div>
+
+      <div class="career-item reveal">
+        <div class="career-left">
+          <span class="career-num">02</span>
+          <span class="career-city">Bitlis · Ahlat</span>
+        </div>
+        <div class="career-right">
+          <div class="career-dot"></div>
+          <h3 class="career-title">Bilgisayar Öğretmeni</h3>
+          <p class="career-school">Ahlat Çok Programlı Lisesi</p>
+          <p class="career-desc">Bitlis'in Ahlat ilçesinde çok programlı lisede görev yaparak mesleki ve teknik eğitim alanında deneyim kazandım.</p>
+        </div>
+      </div>
+
+      <div class="career-item reveal">
+        <div class="career-left">
+          <span class="career-num">03</span>
+          <span class="career-city">Mersin · Gülnar</span>
+        </div>
+        <div class="career-right">
+          <div class="career-dot"></div>
+          <h3 class="career-title">Bilgisayar Öğretmeni</h3>
+          <p class="career-school">Gülnar Halk Eğitim Merkezi</p>
+          <p class="career-desc">Memleket topraklarına dönerek Gülnar'da halk eğitimi alanında yetişkinlere yönelik bilgisayar kursları düzenledim.</p>
+        </div>
+      </div>
+
+      <div class="career-item reveal">
+        <div class="career-left">
+          <span class="career-num">04</span>
+          <span class="career-city">Mersin · Silifke</span>
+        </div>
+        <div class="career-right">
+          <div class="career-dot"></div>
+          <h3 class="career-title">Bilgisayar Öğretmeni</h3>
+          <p class="career-school">Silifke Mesleki ve Teknik Anadolu Lisesi</p>
+          <p class="career-desc">Silifke'de mesleki teknik eğitim kurumunda öğrencilere bilgisayar dersleri vererek teknik becerilerinin gelişimine katkı sağladım.</p>
+        </div>
+      </div>
+
+      <div class="career-item reveal">
+        <div class="career-left">
+          <span class="career-num">05</span>
+          <span class="career-city">Mersin</span>
+        </div>
+        <div class="career-right">
+          <div class="career-dot"></div>
+          <h3 class="career-title">Müdür Yardımcısı & Bilgisayar Öğretmeni</h3>
+          <p class="career-school">Mersin Akdeniz Çıraklık Eğitim Merkezi</p>
+          <p class="career-desc">Öğretmenlik görevimin yanı sıra müdür yardımcısı olarak idari sorumluluklar da üstlendim. Kurumun yönetim süreçlerine aktif katkı sağladım.</p>
+        </div>
+      </div>
+
+      <div class="career-item reveal current">
+        <div class="career-left">
+          <span class="career-num">06</span>
+          <span class="career-city">Mersin · Güncel</span>
+        </div>
+        <div class="career-right">
+          <div class="career-dot active"></div>
+          <h3 class="career-title">Bilgisayar Öğretmeni <span class="badge-current">Şu An</span></h3>
+          <p class="career-school">Mersin Atatürk Endüstri Meslek Lisesi</p>
+          <p class="career-desc">Lise yıllarımda öğrenci olarak koridorlarında yürüdüğüm bu okula şimdi öğretmen olarak döndüm. Yolculuk tam bir daire çizdi.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <style>
+    .career-timeline { margin-top: 3rem; }
+    .career-item {
+      display: grid; grid-template-columns: 160px 1fr;
+      gap: 3rem; margin-bottom: 0; padding: 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .career-item:first-child { border-top: 1px solid var(--border); }
+    .career-left {
+      display: flex; flex-direction: column; gap: 0.4rem;
+      padding-top: 0.2rem;
+    }
+    .career-num { font-family: 'Playfair Display', serif; font-size: 0.85rem; color: var(--muted); }
+    .career-city { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); }
+    .career-right { position: relative; padding-left: 1.5rem; }
+    .career-dot {
+      position: absolute; left: 0; top: 0.45rem;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--muted);
+    }
+    .career-dot.active { background: var(--accent); border-color: var(--accent); }
+    .career-title {
+      font-family: 'Playfair Display', serif; font-size: 1.2rem;
+      margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.8rem;
+    }
+    .badge-current {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      background: var(--accent); color: var(--bg);
+      padding: 0.2rem 0.6rem;
+    }
+    .career-school { font-size: 0.82rem; color: var(--accent); margin-bottom: 0.6rem; }
+    .career-desc { font-size: 0.88rem; color: var(--muted); max-width: 55ch; line-height: 1.7; }
+    .career-item.current .career-right { }
+    @media (max-width: 600px) {
+      .career-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    }
+  </style>
+
+  <div class="divider"></div>
+
+  <!-- Education -->
+  <section id="egitim">
+    <div class="reveal">
+      <p class="section-label">Eğitim</p>
+      <h2 class="section-title">Akademik <em>Yolculuk</em></h2>
+    </div>
+    <div class="edu-timeline">
+      <div class="edu-item reveal">
+        <div class="edu-dot"></div>
+        <div class="edu-year">İlk & Orta</div>
+        <div class="edu-content">
+          <h3 class="edu-school">Akarca Köyü İlk ve Ortaokulu</h3>
+          <p class="edu-place">Mezitli, Mersin</p>
+          <p class="edu-desc">Köyümde büyüyerek temel eğitimimi tamamladım. Doğayla iç içe geçen bu yıllar kişiliğimi ve bakış açımı şekillendirdi.</p>
+        </div>
+      </div>
+      <div class="edu-item reveal">
+        <div class="edu-dot"></div>
+        <div class="edu-year">Lise</div>
+        <div class="edu-content">
+          <h3 class="edu-school">Mersin Atatürk Endüstri Meslek Lisesi</h3>
+          <p class="edu-place">Mersin</p>
+          <p class="edu-desc">Teknik ve mesleki alanlarda güçlü bir altyapı edinerek lise eğitimimi tamamladım.</p>
+        </div>
+      </div>
+      <div class="edu-item reveal">
+        <div class="edu-dot"></div>
+        <div class="edu-year">Üniversite</div>
+        <div class="edu-content">
+          <h3 class="edu-school">Mersin Üniversitesi</h3>
+          <p class="edu-place">Tarsus Teknik Eğitim Fakültesi · Mersin</p>
+          <p class="edu-desc">Mühendislik ve teknik eğitim alanında lisans eğitimimi tamamladım. Akademik temeller bugünkü çalışmalarımın omurgasını oluşturuyor.</p>
+        </div>
+      </div>
+      <div class="edu-item reveal">
+        <div class="edu-dot active"></div>
+        <div class="edu-year">Ön Lisans <span style="display:inline-block;background:var(--accent);color:var(--bg);font-size:0.6rem;padding:0.15rem 0.5rem;letter-spacing:0.1em;vertical-align:middle;margin-left:0.3rem;">Devam Ediyor</span></div>
+        <div class="edu-content">
+          <h3 class="edu-school">Anadolu Üniversitesi</h3>
+          <p class="edu-place">İlahiyat (Açıköğretim) · 2 Yıllık</p>
+          <p class="edu-desc">Mesleki gelişimin yanı sıra manevi ve akademik derinliğimi artırmak için Anadolu Üniversitesi'nde ilahiyat ön lisans programına devam ediyorum.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .edu-timeline {
+      margin-top: 4rem;
+      position: relative;
+      padding-left: 2rem;
+    }
+    .edu-timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .edu-item {
+      display: grid; grid-template-columns: 100px 1fr;
+      gap: 2rem; margin-bottom: 3.5rem;
+      position: relative;
+    }
+    .edu-dot {
+      position: absolute; left: -2.4rem; top: 0.4rem;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--muted);
+    }
+    .edu-dot.active {
+      background: var(--accent); border-color: var(--accent);
+    }
+    .edu-year {
+      font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--accent); padding-top: 0.3rem; white-space: nowrap;
+    }
+    .edu-school {
+      font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 0.3rem;
+    }
+    .edu-place { font-size: 0.8rem; color: var(--accent); margin-bottom: 0.6rem; letter-spacing: 0.05em; }
+    .edu-desc { font-size: 0.9rem; color: var(--muted); max-width: 50ch; }
+    @media (max-width: 600px) {
+      .edu-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    }
+  </style>
+
+  <div class="divider"></div>
+
+  <!-- Contact -->
+  <section id="iletisim">
+    <div class="contact-inner reveal">
+      <p class="section-label">İletişim</p>
+      <h2 class="section-title">Birlikte bir şeyler<br><em>yapalım.</em></h2>
+      <p>Yeni projeler, iş birlikleri veya sadece selam vermek için yazabilirsiniz.</p>
+      <a href="mailto:fedo33has@gmail.com" class="contact-email">fedo33has@gmail.com</a>
+      <div class="social-links">
+        <a href="#">LinkedIn</a>
+        <a href="#">GitHub</a>
+        <a href="#">Dribbble</a>
+        <a href="#">Twitter</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span>© 2026 Hasan Fedakar</span>
+    <span>Mersin, Türkiye</span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+    document.querySelectorAll('a, button, .work-card, .skill-tag').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
